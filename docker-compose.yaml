@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: phobo
+      POSTGRES_PASSWORD: phobo
+      POSTGRES_DB: phobo
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/posgrest/data
+    healthcheck:
+      - test: ["CMD-SHELL", "pg_isready -U phobo"]
+      - interval: 2s
+      - timeout: 2s
+      - retries: 20
+  
+volume:
+  pgdata:
