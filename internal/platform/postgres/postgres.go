@@ -29,11 +29,9 @@ func Connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	return pool, nil
 }
 
-// Migrate applies the migration that haven't run yet
-
+// Migrate applies the migrations that haven't run yet.
 func Migrate(url string) error {
-	src, err := iofs.New(db.Migration, "migrations")
-	
+	src, err := iofs.New(db.Migrations, "migrations")
 	if err != nil {
 		return err
 	}
@@ -47,8 +45,7 @@ func Migrate(url string) error {
 	}
 
 	defer m.Close()
-
-	if err := m.Up(); err != nil && errors.Is(err, migrate.ErrNoChange) {
+	if err := m.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
 		return err
 	}
 
