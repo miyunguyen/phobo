@@ -1,4 +1,4 @@
-DATABASE_URL ?= postgres://phobo:phobo@localhost:5432/phobo?ssl_mode=disable&connection_timeout=5
+DATABASE_URL ?= postgres://phobo:phobo@localhost:5432/phobo?sslmode=disable&connect_timeout=5
 
 export DATABASE_URL
 
@@ -6,17 +6,17 @@ export DATABASE_URL
 
 # Start the postgres and wait until it is healthy
 up:
-  docker compose up -d --wait
+	docker compose up -d --wait
 
 # stop postgres
 down:
-  docker compose down
+	docker compose down
 
 # build the API then run
 run:
-  go build -o bin/api ./cmd/api
-  ./bin/api
+	go build -o bin/api ./cmd/api
+	./bin/api
 
 # test
 test:
-  go test -race ./...
+	go test -race ./...
