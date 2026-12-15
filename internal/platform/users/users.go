@@ -1,0 +1,63 @@
+// package users is sign-up new user and bearer tokens.
+package users
+
+import (
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"errors"
+	"net/http"
+	"regexp"
+
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/miyunguyen/phobo/internal/platform/httpx"
+)
+
+var validUsername = regexp.MustCompile(`^[A-Za-z0-9_]{3,20}$`)
+
+type Handler struct {
+	db *pgxpool.Pool
+}
+
+func New(db *pgxpool.Pool) *Handler {
+	return &Handler{db: db}
+}
+
+// create signs a user up and answer with a token, show once
+
+func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Username string `json:"username"`
+	}
+
+	if err := httpx.Decode(w, r, &in); err != nil || !validUsername.MatchString(in.Username) {
+		httpx.Error(w, http.StatusBadRequest, "username must be 3 to 20 of A-Z, a-z, 0-9 and _")
+		return
+	}
+
+	b := make([]byte, 32)
+
+	rand.Read(b)
+	token := base64.RawURLEncoding.EncodeToString(b)
+	hash := sha256.Sum256([]byte(token))
+
+	var id int64
+
+	err := h.db.QueryRow(r.Context(),
+		`insert into users (username, token_hash) values ($1, $2) returning id`,
+		in.Username, hash[:]).Scan(&id)
+
+	var pgErr *pgconn.PgError
+
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" { // unique violation
+		httpx.Error(w, http.StatusBadRequest, "username is already existed")
+		return
+	}
+	if err != nil {
+		httpx.ServerError(w, r, err)
+		return
+	}
+
+	httpx.JSON(w, http.StatusCreated, map[string]any{"id": id, "username": in.Username, "token": token})
+}

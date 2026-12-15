@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/miyunguyen/phobo/internal/platform/postgres"
+	"github.com/miyunguyen/phobo/internal/platform/users"
 )
 
 func main() {
@@ -43,6 +44,9 @@ func run() error {
 	}
 
 	mux := http.NewServeMux()
+	users := users.New(pool)
+
+	mux.HandleFunc("POST /users", users.Create)
 
 	srv := &http.Server{
 		Addr:              addr,
@@ -52,17 +56,21 @@ func run() error {
 		WriteTimeout:      10 * time.Second,
 		IdleTimeout:       time.Minute,
 	}
+
 	errc := make(chan error, 1)
 	go func() { errc <- srv.ListenAndServe() }()
 	slog.Info("listening", "addr", addr)
+
 	select {
 	case err := <-errc:
 		return err
 	case <-ctx.Done():
 		stop()
 	}
+
 	slog.Info("shutting down")
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
+
 	return srv.Shutdown(shutdownCtx)
 }
