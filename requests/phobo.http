@@ -1,0 +1,15 @@
+@base = http://localhost:8081
+
+### signup
+# @name asabeo
+POST {{base}}/users
+Content-Type: application/json
+
+{ "username": "asabeo" }
+
+### same username
+# @name existed
+POST {{base}}/users
+Content-Type: application/json
+
+{ "username": "asabeo" }
