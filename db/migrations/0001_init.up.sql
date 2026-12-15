@@ -1,7 +1,6 @@
 create table users (
     id         bigint generated always as identity primary key,
-    handle     text not null unique,
-    name       text not null,
+    username   text not null unique,
     token_hash bytea not null unique,
     created_at timestamptz default now()
 );
