@@ -12,6 +12,10 @@ up:
 down:
 	docker compose down
 
+# stop postgres
+clear:
+	docker compose down -v
+
 # build the API then run
 run:
 	go build -o bin/api ./cmd/api
