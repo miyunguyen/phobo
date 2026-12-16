@@ -51,7 +51,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	var pgErr *pgconn.PgError
 
 	if errors.As(err, &pgErr) && pgErr.Code == "23505" { // unique violation
-		httpx.Error(w, http.StatusBadRequest, "username is already existed")
+		httpx.Error(w, http.StatusConflict, "username is already existed")
 		return
 	}
 	if err != nil {
