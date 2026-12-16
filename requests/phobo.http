@@ -1,15 +1,61 @@
 @base = http://localhost:8081
 
 ### signup
-# @name asabeo
+# @name asa
 POST {{base}}/users
 Content-Type: application/json
 
-{ "username": "asabeo" }
+{ "username": "asa" }
 
 ### same username
 # @name existed
 POST {{base}}/users
 Content-Type: application/json
 
-{ "username": "asabeo" }
+{ "username": "asa" }
+
+### second user
+# @name ahyeon
+POST {{base}}/users
+Content-Type: application/json
+
+{ "username": "ahyeon" }
+
+### make a post
+# @name first
+POST {{base}}/posts
+Content-Type: application/json
+Authorization: Bearer {{asa.response.body.token}}
+
+{ "body": "hello world!" }
+
+### make another post
+# @name second
+POST {{base}}/posts
+Content-Type: application/json
+Authorization: Bearer {{asa.response.body.token}}
+
+{ "body": "ahyeon beo" }
+
+### anonymous post
+# @name anonymous
+POST {{base}}/posts
+Content-Type: application/json
+
+{ "body": "holla !" }
+
+### get all posts of asa, newest first
+# @name asa_posts
+GET {{base}}/users/asa/posts
+
+### ahyeon post
+# @name ahyeon_post
+POST {{base}}/posts
+Content-Type: application/json
+Authorization: Bearer {{ahyeon.response.body.token}}
+
+{ "body": "asa beo" }
+
+### get all posts of ahyeon, newest first
+# @name ahyeon_posts
+GET {{base}}/users/ahyeon/posts

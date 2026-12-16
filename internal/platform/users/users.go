@@ -2,13 +2,16 @@
 package users
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
 	"net/http"
 	"regexp"
+	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/miyunguyen/phobo/internal/platform/httpx"
@@ -60,4 +63,44 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	httpx.JSON(w, http.StatusCreated, map[string]any{"id": id, "username": in.Username, "token": token})
+}
+
+var ctxKey struct{}
+
+// Auth lets a request through only with a valid bearer token.
+func (h *Handler) Auth(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+
+		if !ok {
+			httpx.Error(w, http.StatusUnauthorized, "missing token")
+			return
+		}
+
+		hash := sha256.Sum256([]byte(token))
+
+		var id int64
+
+		err := h.db.QueryRow(r.Context(),
+			`select id from users where token_hash = $1`, hash[:]).Scan(&id)
+
+		if errors.Is(err, pgx.ErrNoRows) {
+			httpx.Error(w, http.StatusUnauthorized, "invalid token")
+			return
+		}
+
+		if err != nil {
+			httpx.ServerError(w, r, err)
+			return
+		}
+
+		next(w, r.WithContext(context.WithValue(r.Context(), ctxKey, id)))
+	}
+}
+
+// ID return the id of the User Auth let through.
+func ID(ctx context.Context) int64 {
+	id, _ := ctx.Value(ctxKey).(int64)
+
+	return id
 }

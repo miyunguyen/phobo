@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/miyunguyen/phobo/internal/platform/postgres"
+	"github.com/miyunguyen/phobo/internal/platform/posts"
 	"github.com/miyunguyen/phobo/internal/platform/users"
 )
 
@@ -47,6 +48,10 @@ func run() error {
 	users := users.New(pool)
 
 	mux.HandleFunc("POST /users", users.Create)
+
+	posts := posts.New(pool)
+	mux.HandleFunc("POST /posts", users.Auth(posts.Create))
+	mux.HandleFunc("GET /users/{username}/posts", posts.List)
 
 	srv := &http.Server{
 		Addr:              addr,
