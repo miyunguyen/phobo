@@ -12,7 +12,7 @@ up:
 down:
 	docker compose down
 
-# stop postgres
+# clear postgres
 clear:
 	docker compose down -v
 
