@@ -53,6 +53,9 @@ func run() error {
 	mux.HandleFunc("POST /posts", users.Auth(posts.Create))
 	mux.HandleFunc("GET /users/{username}/posts", posts.List)
 
+	mux.HandleFunc("POST /users/{username}/follow", users.Auth(users.Follow))
+	mux.HandleFunc("DELETE /users/{username}/follow", users.Auth(users.UnFollow))
+
 	srv := &http.Server{
 		Addr:              addr,
 		Handler:           mux,

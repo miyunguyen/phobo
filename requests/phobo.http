@@ -21,6 +21,13 @@ Content-Type: application/json
 
 { "username": "ahyeon" }
 
+### third user
+# @name chiquita
+POST {{base}}/users
+Content-Type: application/json
+
+{ "username": "chiquita" }
+
 ### make a post
 # @name first
 POST {{base}}/posts
@@ -59,3 +66,35 @@ Authorization: Bearer {{ahyeon.response.body.token}}
 ### get all posts of ahyeon, newest first
 # @name ahyeon_posts
 GET {{base}}/users/ahyeon/posts
+
+
+### ahyeon follow asa
+# @name ahyeon_follow_asa
+POST {{base}}/users/asa/follow
+Content-Type: application/json
+Authorization: Bearer {{ahyeon.response.body.token}}
+
+### ahyeon follow chiquita
+# @name ahyeon_follow_chiquita
+POST {{base}}/users/chiquita/follow
+Content-Type: application/json
+Authorization: Bearer {{ahyeon.response.body.token}}
+
+### ahyeon follow no one existed
+# @name ahyeon_follow_nobody
+DELETE {{base}}/users/nobody/follow
+Content-Type: application/json
+Authorization: Bearer {{ahyeon.response.body.token}}
+
+### ahyeon follow herself
+# @name ahyeon_follow_herself
+POST {{base}}/users/ahyeon/follow
+Content-Type: application/json
+Authorization: Bearer {{ahyeon.response.body.token}}
+
+
+### ahyeon unfollow asa
+# @name ahyeon_follow_asa
+DELETE {{base}}/users/asa/follow
+Content-Type: application/json
+Authorization: Bearer {{ahyeon.response.body.token}}
