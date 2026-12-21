@@ -98,3 +98,47 @@ Authorization: Bearer {{ahyeon.response.body.token}}
 DELETE {{base}}/users/asa/follow
 Content-Type: application/json
 Authorization: Bearer {{ahyeon.response.body.token}}
+
+### Chiquita posts
+# @name third
+POST {{base}}/posts
+Authorization: Bearer {{chiquita.response.body.token}}
+Content-Type: application/json
+
+{ "body": "canny here, good morning" }
+
+### Asa post again
+# @name fourth
+POST {{base}}/posts
+Authorization: Bearer {{asa.response.body.token}}
+Content-Type: application/json
+
+{ "body": "hi hi" }
+
+### Chiquita posts while ahyeon is reading
+# @name late
+POST {{base}}/posts
+Authorization: Bearer {{chiquita.response.body.token}}
+Content-Type: application/json
+
+{ "body": "i'm back again" }
+
+### ahyeon's home feed, page one
+# @name page1
+GET {{base}}/feed?limit=2
+Authorization: Bearer {{ahyeon.response.body.token}}
+
+### Page two
+# @name page2
+GET {{base}}/feed?limit=2&cursor={{page1.response.body.next_cursor}}
+Authorization: Bearer {{ahyeon.response.body.token}}
+
+### Page three
+# @name page3
+GET {{base}}/feed?limit=2&cursor={{page2.response.body.next_cursor}}
+Authorization: Bearer {{ahyeon.response.body.token}}
+
+### A cursor that isn't a post id
+# @name badCursor
+GET {{base}}/feed?cursor=latest
+Authorization: Bearer {{ahyeon.response.body.token}}

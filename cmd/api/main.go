@@ -12,9 +12,10 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/miyunguyen/phobo/internal/feed"
 	"github.com/miyunguyen/phobo/internal/platform/postgres"
-	"github.com/miyunguyen/phobo/internal/platform/posts"
-	"github.com/miyunguyen/phobo/internal/platform/users"
+	"github.com/miyunguyen/phobo/internal/posts"
+	"github.com/miyunguyen/phobo/internal/users"
 )
 
 func main() {
@@ -55,6 +56,10 @@ func run() error {
 
 	mux.HandleFunc("POST /users/{username}/follow", users.Auth(users.Follow))
 	mux.HandleFunc("DELETE /users/{username}/follow", users.Auth(users.UnFollow))
+
+	feed := feed.New(pool)
+
+	mux.HandleFunc("GET /feed", users.Auth(feed.List))
 
 	srv := &http.Server{
 		Addr:              addr,
