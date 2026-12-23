@@ -2,7 +2,7 @@ DATABASE_URL ?= postgres://phobo:phobo@localhost:5432/phobo?sslmode=disable&conn
 
 export DATABASE_URL
 
-.PHONY: up down run test
+.PHONY: up down run test seed load
 
 # Start the postgres and wait until it is healthy
 up:
@@ -24,3 +24,11 @@ run:
 # test
 test:
 	go test -race ./...
+
+# fill the database with a graph of 100,000 users and their posts
+seed:
+	go run ./cmd/seed/main.go --users 100000 --seed 1
+
+# run a k6 load script from load/, in Docker: make load S=feed
+load:
+	docker compose run --rm -e VUS k6 run /load/${S}.js

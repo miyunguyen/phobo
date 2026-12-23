@@ -142,3 +142,9 @@ Authorization: Bearer {{ahyeon.response.body.token}}
 # @name badCursor
 GET {{base}}/feed?cursor=latest
 Authorization: Bearer {{ahyeon.response.body.token}}
+
+
+### A seeded user's feed
+# @name badCursor
+GET {{base}}/feed?limit=2
+Authorization: Bearer seed-token-42
