@@ -2,7 +2,7 @@ DATABASE_URL ?= postgres://phobo:phobo@localhost:5432/phobo?sslmode=disable&conn
 
 export DATABASE_URL
 
-.PHONY: up down run test seed load
+.PHONY: up down run test seed load explain
 
 # Start the postgres and wait until it is healthy
 up:
