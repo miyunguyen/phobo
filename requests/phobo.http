@@ -94,7 +94,7 @@ Authorization: Bearer {{ahyeon.response.body.token}}
 
 
 ### ahyeon unfollow asa
-# @name ahyeon_follow_asa
+# @name ahyeon_unfollow_asa
 DELETE {{base}}/users/asa/follow
 Content-Type: application/json
 Authorization: Bearer {{ahyeon.response.body.token}}
@@ -145,6 +145,6 @@ Authorization: Bearer {{ahyeon.response.body.token}}
 
 
 ### A seeded user's feed
-# @name badCursor
-GET {{base}}/feed?limit=2
+# @name seeder
+GET {{base}}/feed?limit=21
 Authorization: Bearer seed-token-42

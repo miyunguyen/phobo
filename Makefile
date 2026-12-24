@@ -32,3 +32,6 @@ seed:
 # run a k6 load script from load/, in Docker: make load S=feed
 load:
 	docker compose run --rm -e VUS k6 run /load/${S}.js
+
+explain:
+	@docker compose exec -T postgres psql -U phobo -v user=$(U) < db/explain/feed.sql
